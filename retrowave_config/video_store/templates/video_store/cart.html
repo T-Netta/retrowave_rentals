@@ -1,0 +1,61 @@
+{% extends 'video_store/base.html' %}
+
+{% block title %}Your Rental Cart - Retrowave Rentals{% endblock %}
+
+{% block content %}
+<div class="my-5">
+    <h1 class="neon-text mb-4">🛒 LASER-DISC / VHS CHECKOUT DESK</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-7 mb-4">
+        <h3 class="text-info">Selected Tapes</h3>
+        <ul class="list-group bg-dark">
+            {% for movie in cart_movies %}
+            <li class="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
+                <div>
+                    <strong class="text-warning">{{ movie.title }}</strong>
+                    <br><small class="text-muted">{{ movie.director }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-purple font-monospace">READY</span>
+                    <a href="{% url 'remove_from_cart' movie.id %}" class="btn btn-sm btn-outline-danger font-monospace px-2 py-1" style="border-radius: 0; text-shadow: 0 0 3px #dc3545;">
+                        [EJECT]
+                    </a>
+                </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item bg-dark text-danger border-secondary text-center">
+                Your terminal cart is empty. Go back to browse tapes!
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card bg-dark text-white border-info p-4">
+            <h3 class="text-info mb-3">Authorize Transaction</h3>
+            
+            {% if cart_movies %}
+            <form action="{% url 'checkout' %}" method="POST">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="profile_id" class="form-label text-light">Select Customer Terminal Profile:</label>
+                    <select name="profile_id" id="profile_id" class="form-select bg-secondary text-white border-none" required>
+                        <option value="">-- Choose Club Member --</option>
+                        {% for profile in profiles %}
+                        <option value="{{ profile.id }}">@{{ profile.user.username }} ({{ profile.user.first_name }} {{ profile.user.last_name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success w-100 font-monospace py-2 fw-bold" style="box-shadow: 0 0 10px #28a745;">
+                    EXECUTE CHECKOUT 💾
+                </button>
+            </form>
+            {% else %}
+            <p class="text-muted small">Add a film to the deck to initialize database writes.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'video_store/base.html' %}
+
+{% block title %}System Dashboard - Retrowave Rentals{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="display-4 font-monospace text-info">📊 CENTRAL ANALYTICS TERMINAL</h1>
+            <p class="text-muted">Real-time inventory metrics tracking database distributions.</p>
+        </div>
+    </div>
+</div>
+
+<div id="django-data" 
+     data-genre-labels="{{ genre_labels|safe }}" 
+     data-genre-counts="{{ genre_counts|safe }}"
+     data-decade-labels="{{ decade_labels|safe }}"
+     data-decade-counts="{{ decade_counts|safe }}"
+     style="display: none;">
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card bg-dark text-white border-info p-4 h-100">
+                <h4 class="card-title text-warning font-monospace mb-4">🎬 Genre Distribution</h4>
+                <div class="ratio ratio-1x1" style="max-height: 350px;">
+                    <canvas id="genrePieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card bg-dark text-white border-info p-4 h-100">
+                <h4 class="card-title text-info font-monospace mb-4">📅 Inventory by Decade</h4>
+                <div class="ratio ratio-1x1" style="max-height: 350px;">
+                    <canvas id="decadeBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Pull data strings from the DOM wrapper element and cleanly parse them into objects
+    const dataContainer = document.getElementById('django-data');
+    
+    // Using single quotes inside string replaces to make JSON parsing resilient
+    const genreLabels = JSON.parse(dataContainer.getAttribute('data-genre-labels').replace(/'/g, '"'));
+    const genreCounts = JSON.parse(dataContainer.getAttribute('data-genre-counts'));
+    const decadeLabels = JSON.parse(dataContainer.getAttribute('data-decade-labels').replace(/'/g, '"'));
+    const decadeCounts = JSON.parse(dataContainer.getAttribute('data-decade-counts'));
+
+    // System Synthwave Palette
+    const retroColors = [
+        '#ff007f', '#39ff14', '#00f2fe', '#ffff33', 
+        '#9d00ff', '#ff6600', '#00ffcc', '#ff3333'
+    ];
+
+    // 1. GENRE PIE CHART
+    const ctxGenre = document.getElementById('genrePieChart').getContext('2d');
+    new Chart(ctxGenre, {
+        type: 'pie',
+        data: {
+            labels: genreLabels,
+            datasets: [{
+                data: genreCounts,
+                backgroundColor: retroColors,
+                borderWidth: 1,
+                borderColor: '#120136'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#ffffff',
+                        font: { family: 'Courier New', size: 12 }
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. DECADE BAR CHART
+    const ctxDecade = document.getElementById('decadeBarChart').getContext('2d');
+    new Chart(ctxDecade, {
+        type: 'bar',
+        data: {
+            labels: decadeLabels,
+            datasets: [{
+                label: 'Tapes Registered',
+                data: decadeCounts,
+                backgroundColor: '#00f2fe',
+                borderColor: '#ff007f',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#ffffff', font: { family: 'Courier New' } },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                },
+                y: {
+                    ticks: { color: '#ffffff', font: { family: 'Courier New' } },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

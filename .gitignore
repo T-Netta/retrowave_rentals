@@ -1,0 +1,19 @@
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Virtual Environments
+.venv/
+venv/
+ENV/
+
+# Django local state & secret configurations
+db.sqlite3
+db.sqlite3-journal
+.env
+.secrets
+
+# Operating system files
+.DS_Store
+Thumbs.db

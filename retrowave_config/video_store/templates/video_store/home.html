@@ -1,0 +1,128 @@
+{% extends 'video_store/base.html' %}
+
+{% block title %}Catalog - Retrowave Rentals{% endblock %}
+
+{% block content %}
+{% if messages %}
+<div class="row mt-3">
+    <div class="col-12">
+        {% for message in messages %}
+        <div class="alert alert-success bg-success text-white border-0 font-monospace" style="box-shadow: 0 0 15px #28a745;">
+            📟 SYSTEM NOTIFICATION: {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="text-center my-4">
+    <h1 class="display-4 neon-text">WELCOME TO THE BACKEND COMMAND</h1>
+    <p class="lead text-muted">Browse through our authorized archival collection.</p>
+</div>
+
+<div class="card bg-dark text-white border-info mb-5 p-3" style="box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);">
+    <h5 class="text-info font-monospace mb-3">🎛️ FILTER PANEL</h5>
+    <form method="GET" action="{% url 'home' %}" class="row g-3">
+        
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Genre</label>
+            <select name="genre" class="form-select bg-secondary text-white border-0">
+                <option value="">-- All Genres --</option>
+                {% for genre in genres %}
+                <option value="{{ genre.id }}" {% if selected_genre == genre.id|stringformat:"s" %}selected{% endif %}>{{ genre.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Decade</label>
+            <select name="decade" class="form-select bg-secondary text-white border-0">
+                <option value="">-- All Eras --</option>
+                <option value="1930" {% if selected_decade == "1930" %}selected{% endif %}>1930s Classics</option>
+                <option value="1940" {% if selected_decade == "1940" %}selected{% endif %}>1940s Film Noir</option>
+                <option value="1950" {% if selected_decade == "1950" %}selected{% endif %}>1950s Vintage</option>
+                <option value="1960" {% if selected_decade == "1960" %}selected{% endif %}>1960s Golden Era</option>
+                <option value="1970" {% if selected_decade == "1970" %}selected{% endif %}>1970s Gritty Cinema</option>
+                <option value="1980" {% if selected_decade == "1980" %}selected{% endif %}>1980s Radical Synth</option>
+                <option value="1990" {% if selected_decade == "1990" %}selected{% endif %}>1990s Alt-Millennium</option>
+                <option value="2000" {% if selected_decade == "2000" %}selected{% endif %}>2000s Modern Retro</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Director</label>
+            <select name="director" class="form-select bg-secondary text-white border-0">
+                <option value="">-- All Directors --</option>
+                {% for director in directors %}
+                <option value="{{ director }}" {% if selected_director == director %}selected{% endif %}>{{ director }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-info w-100 font-monospace">FILTER</button>
+            <a href="{% url 'home' %}" class="btn btn-outline-danger font-monospace">❌</a>
+        </div>
+    </form>
+</div>
+
+<h2 class="mb-4 text-info font-monospace">📼 CATALOG GRID</h2>
+<div class="row">
+    {% for movie in movies %}
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark text-white h-100 {% if movie.available_tape_count == 0 %}border-danger opacity-75{% else %}border-secondary{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title text-warning mb-0">{{ movie.title }}</h5>
+                    {% if movie.available_tape_count == 0 %}
+                        <span class="badge bg-danger font-monospace text-uppercase">Out on Loan</span>
+                    {% endif %}
+                </div>
+                <h6 class="card-subtitle mb-2 text-muted">{{ movie.director }} ({{ movie.release_year }})</h6>
+                <p class="card-text text-light small">{{ movie.plot_summary|truncatewords:20 }}</p>
+                <span class="badge bg-primary">{{ movie.genre.name }}</span>
+            </div>
+            
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                {% if movie.available_tape_count > 0 %}
+                    <span class="badge bg-success font-monospace">📟 {{ movie.available_tape_count }} AVAILABLE</span>
+                    <a href="{% url 'add_to_cart' movie.id %}" class="btn btn-sm btn-outline-info font-monospace">LOAD TAPE</a>
+                {% else %}
+                    <span class="badge bg-danger font-monospace">OUT OF STOCK</span>
+                    <button class="btn btn-sm btn-secondary font-monospace" disabled>EJECTED</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center my-4">
+        <p class="text-danger font-monospace">⚠️ No tapes found matching those console filter parameters.</p>
+    </div>
+    {% endfor %}
+</div>
+{% if movies.has_other_pages %}
+<nav class="my-5">
+    <ul class="pagination justify-content-center">
+        {% if movies.has_previous %}
+        <li class="page-item">
+            <a class="page-link bg-dark text-info border-secondary px-3 py-2 text-decoration-none" 
+               href="?page={{ movies.previous_page_number }}&genre={{ selected_genre }}&decade={{ selected_decade }}&director={{ selected_director }}">◀ Previous</a>
+        </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+            <span class="page-link bg-secondary text-white border-secondary px-4 py-2 font-monospace">
+                PAGE {{ movies.number }} OF {{ movies.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if movies.has_next %}
+        <li class="page-item">
+            <a class="page-link bg-dark text-info border-secondary px-3 py-2 text-decoration-none" 
+               href="?page={{ movies.next_page_number }}&genre={{ selected_genre }}&decade={{ selected_decade }}&director={{ selected_director }}">Next ▶</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
