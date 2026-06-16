@@ -1,0 +1,19 @@
+{% extends 'video_store/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>📟 RetroWave AI Video Guru</h2>
+    <p>Tell the AI what kind of vibe or genre you are looking for tonight:</p>
+    
+    <form method="GET" action="">
+        <input type="text" name="query" value="{{ user_query|default:'' }}" placeholder="e.g., Gritty 80s neon sci-fi action" class="form-control mb-2">
+        <button type="submit" class="btn btn-primary">Ask the Guru</button>
+    </form>
+
+    {% if recommendation %}
+        <div class="card mt-4 bg-dark text-light border-primary p-3">
+            <h4>🤖 AI Recommendations:</h4>
+            <p style="white-space: pre-wrap;">{{ recommendation }}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

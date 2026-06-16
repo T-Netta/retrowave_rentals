@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from video_store.views import home_view, customers_view, add_to_cart, cart_view, checkout_view, analytics_view, remove_from_cart_view
+from video_store.views import (home_view, customers_view, add_to_cart, cart_view, checkout_view, analytics_view, remove_from_cart_view, ai_chat_api)
 
 urlpatterns = [
     path('admin/', admin.site.path if hasattr(admin.site, 'path') else admin.site.urls), # standard fallback
@@ -27,4 +27,6 @@ urlpatterns = [
     path('checkout/', checkout_view, name='checkout'), 
     path('analytics/', analytics_view, name='analytics'),
     path('cart/remove/<int:movie_id>/', remove_from_cart_view, name='remove_from_cart'),
+
+    path('api/chat/', ai_chat_api, name='ai_chat_api'),
 ]
